@@ -127,7 +127,7 @@ function weakness(a, b) {
 }
 
 function ordered(cards, history, order, random) {
-  const byNum = [...cards].sort((a, b) => a.num - b.num);
+  const byNum = cards.toSorted((a, b) => a.num - b.num);
   switch (order) {
     case "shuffle":
       return shuffled(byNum, random);
