@@ -181,7 +181,7 @@ body.loci-list .loci-summary kbd {
 
 .loci-label {
   color: var(--primary);
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 500;
   letter-spacing: 0.08em;
 }
@@ -191,7 +191,7 @@ body.loci-list .loci-summary kbd {
   min-width: 0;
   overflow: hidden;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 0.75rem;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -203,7 +203,7 @@ body.loci-list .loci-summary kbd {
   background: transparent;
   color: var(--muted);
   font: inherit;
-  font-size: 12px;
+  font-size: 0.75rem;
   cursor: pointer;
 }
 
@@ -292,7 +292,7 @@ body.loci-cards .loci-options label::before {
   min-width: 1.5em;
   border: 1px solid var(--line);
   color: var(--muted);
-  font-size: 12px;
+  font-size: 0.75rem;
   text-align: center;
   content: counter(option);
   counter-increment: option;
@@ -311,7 +311,7 @@ body.loci-cards .loci-options label::before {
 }
 
 .loci-checked label::after {
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 700;
   white-space: nowrap;
 }
@@ -370,7 +370,7 @@ body.loci-cards .loci-options label::before {
 .loci-tip {
   margin-bottom: 1rem;
   color: var(--muted);
-  font-size: 13px;
+  font-size: 0.8125rem;
 }
 
 .loci-tip > summary {
@@ -401,7 +401,7 @@ body.loci-cards .loci-options label::before {
 
 .loci-answer[open] > summary {
   color: var(--muted);
-  font-size: 12px;
+  font-size: 0.75rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
@@ -528,7 +528,7 @@ body.loci-cards .loci-options label::before {
   padding-top: 0.6rem;
   border-top: 1px solid var(--line);
   color: var(--muted);
-  font-size: 12px;
+  font-size: 0.75rem;
 }
 
 .loci-chip {
@@ -576,7 +576,7 @@ body.loci-cards {
   background: var(--surface);
   color: var(--text);
   font: inherit;
-  font-size: 13px;
+  font-size: 0.8125rem;
   cursor: pointer;
 }
 
@@ -624,7 +624,7 @@ body.loci-cards {
   border: 0;
   background: none;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 0.75rem;
   text-decoration: underline dotted;
   text-underline-offset: 3px;
 }
@@ -759,7 +759,7 @@ body.loci-list .loci-bar {
 #loci-stats,
 .loci-pager-info {
   color: var(--muted);
-  font-size: 12px;
+  font-size: 0.75rem;
 }
 
 .loci-controls {
@@ -871,7 +871,7 @@ body.loci-list .loci-bar {
   min-width: 2rem;
   min-height: 2rem;
   padding: 0 0.25rem;
-  font-size: 12px;
+  font-size: 0.75rem;
 }
 
 #loci-strip button[data-grade="true"] {
@@ -949,7 +949,7 @@ body.loci-list .loci-bar {
   padding: 0.5rem 1rem;
   background: var(--text);
   color: var(--inverted);
-  font-size: 13px;
+  font-size: 0.8125rem;
   transform: translateX(-50%);
 }
 

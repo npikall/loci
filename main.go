@@ -160,7 +160,7 @@ func render(path, theme string) ([]byte, error) {
 	if err != nil {
 		return nil, fmt.Errorf("typst: %w\n%s", err, stderr.String())
 	}
-	assets := `<link rel="icon" href="/favicon.svg" type="image/svg+xml"><script data-default-theme="` + theme + `">` + themeBoot + `</script><style>` + css + `</style><script type="module">` + js + "</script><script>" + reload + "</script></head>"
+	assets := `<meta name="text-scale" content="scale"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><script data-default-theme="` + theme + `">` + themeBoot + `</script><style>` + css + `</style><script type="module">` + js + "</script><script>" + reload + "</script></head>"
 	return bytes.Replace(page, []byte("</head>"), []byte(assets), 1), nil
 }
 
