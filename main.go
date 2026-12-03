@@ -13,6 +13,7 @@ import (
 	"io"
 	"net"
 	"net/http"
+	"net/netip"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -194,20 +195,31 @@ func handler(load func() ([]byte, error), stamp func() string) http.Handler {
 	return localOnly(mux)
 }
 
-// localOnly rejects requests whose Host is not a loopback name. The port is
-// predictable, so a website could otherwise read the notes via DNS rebinding.
+// localOnly rejects requests whose Host is not a loopback or tailnet name. The
+// port is predictable, so a website could otherwise read the notes via DNS rebinding.
 func localOnly(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		host, _, err := net.SplitHostPort(r.Host)
 		if err != nil {
 			host = r.Host
 		}
-		if ip := net.ParseIP(host); host != "localhost" && (ip == nil || !ip.IsLoopback()) {
+		if !allowedHost(host) {
 			http.Error(w, "forbidden host", http.StatusForbidden)
 			return
 		}
 		next.ServeHTTP(w, r)
 	})
+}
+
+var tailnetRange = netip.MustParsePrefix("100.64.0.0/10")
+
+func allowedHost(host string) bool {
+	host = strings.TrimSuffix(strings.ToLower(host), ".")
+	if host == "localhost" || strings.HasSuffix(host, ".ts.net") {
+		return true
+	}
+	ip, err := netip.ParseAddr(host)
+	return err == nil && (ip.IsLoopback() || tailnetRange.Contains(ip))
 }
 
 func openBrowser(url string) error {

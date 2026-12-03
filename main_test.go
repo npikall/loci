@@ -241,12 +241,12 @@ func TestHandlerServesCoreModuleAsJavaScript(t *testing.T) {
 
 func TestHandlerRejectsForeignHosts(t *testing.T) {
 	h := handler(staticPage("secret"), noStamp)
-	for _, host := range []string{"evil.example:8080", "8.8.8.8:8080"} {
+	for _, host := range []string{"evil.example:8080", "8.8.8.8:8080", "my-box:5000", "evil.ts.net.example", "100.128.0.1:5000"} {
 		if rec := get(h, "/", host); rec.Code != http.StatusForbidden {
 			t.Errorf("%s got %d", host, rec.Code)
 		}
 	}
-	for _, host := range []string{"127.0.0.1:5000", "localhost:5000", "localhost", "[::1]:5000"} {
+	for _, host := range []string{"127.0.0.1:5000", "localhost:5000", "localhost", "[::1]:5000", "my-box.tailnet.ts.net", "My-Box.Tailnet.ts.net.:443", "100.101.102.103:5000"} {
 		if rec := get(h, "/", host); rec.Code != http.StatusOK {
 			t.Errorf("%s got %d", host, rec.Code)
 		}
