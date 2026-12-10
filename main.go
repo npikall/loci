@@ -11,6 +11,7 @@ import (
 	"hash/fnv"
 	"html"
 	"io"
+	"log"
 	"net"
 	"net/http"
 	"net/netip"
@@ -21,6 +22,7 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"time"
 )
 
 //go:embed web/loci.css
@@ -105,7 +107,17 @@ func run(args []string, open func(string) error) error {
 			fmt.Fprintln(os.Stderr, "loci: could not open browser:", err)
 		}
 	}
-	load := func() ([]byte, error) { return render(path, opts.theme) }
+	logger := log.New(os.Stderr, "", log.Ltime)
+	load := func() ([]byte, error) {
+		start := time.Now()
+		page, err := render(path, opts.theme)
+		if err != nil {
+			logger.Printf("compile failed:\n%v", err)
+			return nil, err
+		}
+		logger.Printf("rendered in %v", time.Since(start).Round(time.Millisecond))
+		return page, nil
+	}
 	return http.Serve(listener, handler(load, func() string { return stamp(path) }))
 }
 
