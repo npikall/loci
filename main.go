@@ -43,23 +43,25 @@ var reload string
 //go:embed docs/logo/loci.svg
 var favicon string
 
-const usage = `usage: loci [--no-open] [--port N] [--theme NAME] [-ext EXT]... <file.typ>
+const usage = `usage: loci [--no-open] [--port N] [--theme NAME] [-ext EXT]... [-caffeinate] <file.typ>
 
   --no-open     do not open the browser
   --port N      listen on port N instead of the port derived from the file path
   --theme NAME  color theme until one is picked in the browser (default: $LOCI_THEME or loci)
-  -ext EXT      also reload on changes to files like images, e.g. png (repeatable)`
+  -ext EXT      also reload on changes to files like images, e.g. png (repeatable)
+  -caffeinate   keep the machine awake while serving (macOS only, lid open)`
 
 // themes are the color themes in web/loci.css. The first one is the default.
 var themes = []string{"loci", "catppuccin", "gruvbox", "rose-pine", "tokyo-night", "solarized", "everforest"}
 
 // options is what the command line asks for.
 type options struct {
-	path   string
-	port   int
-	noOpen bool
-	theme  string
-	exts   []string
+	path       string
+	port       int
+	noOpen     bool
+	theme      string
+	exts       []string
+	caffeinate bool
 }
 
 func parseArgs(args []string) (options, error) {
@@ -68,6 +70,7 @@ func parseArgs(args []string) (options, error) {
 	flags.SetOutput(io.Discard)
 	flags.BoolVar(&opts.noOpen, "no-open", false, "")
 	flags.IntVar(&opts.port, "port", 0, "")
+	flags.BoolVar(&opts.caffeinate, "caffeinate", false, "")
 	flags.StringVar(&opts.theme, "theme", cmp.Or(os.Getenv("LOCI_THEME"), themes[0]), "")
 	flags.Func("ext", "", func(value string) error {
 		ext := strings.TrimPrefix(value, ".")
@@ -109,6 +112,11 @@ func run(args []string, open func(string) error) error {
 	listener, err := listen(path, opts.port)
 	if err != nil {
 		return err
+	}
+	if opts.caffeinate {
+		if err := keepAwake(runtime.GOOS); err != nil {
+			fmt.Fprintln(os.Stderr, "loci: could not keep the machine awake:", err)
+		}
 	}
 	url := "http://" + listener.Addr().String()
 	fmt.Println("serving", path, "at", url)
@@ -249,6 +257,21 @@ func allowedHost(host string) bool {
 	}
 	ip, err := netip.ParseAddr(host)
 	return err == nil && (ip.IsLoopback() || tailnetRange.Contains(ip))
+}
+
+func keepAwake(goos string) error {
+	command, ok := caffeinateCommand(goos, os.Getpid())
+	if !ok {
+		return errors.New("-caffeinate works only on macOS")
+	}
+	return exec.Command(command[0], command[1:]...).Start()
+}
+
+func caffeinateCommand(goos string, pid int) ([]string, bool) {
+	if goos != "darwin" {
+		return nil, false
+	}
+	return []string{"caffeinate", "-i", "-w", strconv.Itoa(pid)}, true
 }
 
 func openBrowser(url string) error {

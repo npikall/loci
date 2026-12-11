@@ -337,13 +337,29 @@ func TestBrowserCommand(t *testing.T) {
 	}
 }
 
+func TestCaffeinateCommand(t *testing.T) {
+	for goos, want := range map[string]struct {
+		command []string
+		ok      bool
+	}{
+		"darwin":  {command: []string{"caffeinate", "-i", "-w", "42"}, ok: true},
+		"linux":   {},
+		"windows": {},
+	} {
+		got, ok := caffeinateCommand(goos, 42)
+		if ok != want.ok || !slices.Equal(got, want.command) {
+			t.Errorf("caffeinateCommand(%q, 42) = %q, %t, want %q, %t", goos, got, ok, want.command, want.ok)
+		}
+	}
+}
+
 func TestParseArgsReadsFlags(t *testing.T) {
 	t.Setenv("LOCI_THEME", "")
-	opts, err := parseArgs([]string{"--no-open", "--port", "5123", "--theme", "gruvbox", "notes.typ"})
+	opts, err := parseArgs([]string{"--no-open", "--port", "5123", "--theme", "gruvbox", "-caffeinate", "notes.typ"})
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := options{path: "notes.typ", port: 5123, noOpen: true, theme: "gruvbox", exts: []string{".typ"}}
+	want := options{path: "notes.typ", port: 5123, noOpen: true, theme: "gruvbox", exts: []string{".typ"}, caffeinate: true}
 	if got, want := fmt.Sprintf("%+v", opts), fmt.Sprintf("%+v", want); got != want {
 		t.Errorf("got %s, want %s", got, want)
 	}

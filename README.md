@@ -54,9 +54,13 @@ package into your local package directory so `@local/loci` resolves.
 loci study.typ                               # serve and open in the browser
 loci --no-open --port 5000 study.typ         # fixed port, no browser
 loci --theme gruvbox study.typ               # start with another color theme
+loci -caffeinate study.typ                   # keep the Mac awake while serving
 typst compile study.typ                      # printable PDF with answers
 typst compile --input answers=hide study.typ # sheet to test yourself on paper
 ```
+
+`-caffeinate` works only on macOS. It prevents idle sleep, so other devices can
+still reach the server. The Mac still sleeps when you close the lid.
 
 There are three kinds of questions:
 
