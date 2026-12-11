@@ -3,3 +3,5 @@ target/
 coverage/
 *.pdf
 loci
+# Added by goreleaser init:
+dist/
