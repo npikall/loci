@@ -52,8 +52,8 @@ package into your local package directory so `@local/loci` resolves.
 
 ```sh
 loci study.typ                               # serve and open in the browser
-loci --no-open --port 5000 study.typ         # fixed port, no browser
-loci --theme gruvbox study.typ               # start with another color theme
+loci -no-open -port 5000 study.typ           # fixed port, no browser
+loci -theme gruvbox study.typ                # start with another color theme
 loci -caffeinate study.typ                   # keep the Mac awake while serving
 typst compile study.typ                      # printable PDF with answers
 typst compile --input answers=hide study.typ # sheet to test yourself on paper
@@ -115,7 +115,7 @@ whatever your system prefers. Each theme has a light and a dark version:
 | `solarized`   | light          | dark           |
 | `everforest`  | light (medium) | dark (medium)  |
 
-`--theme NAME`, or the `LOCI_THEME` environment variable, sets the theme a file
+`-theme NAME`, or the `LOCI_THEME` environment variable, sets the theme a file
 starts with. Once you pick a theme in the browser, that choice wins. Like
 progress, it is stored per file.
 

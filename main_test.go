@@ -96,7 +96,7 @@ func TestRenderReportsTypstDiagnostics(t *testing.T) {
 }
 
 func TestRunRejectsBadArguments(t *testing.T) {
-	for _, args := range [][]string{nil, {"a.typ", "b.typ"}, {"--help"}, {"notes.md"}, {"--port", "x", "a.typ"}, {"--port", "70000", "a.typ"}, {"--bogus", "a.typ"}} {
+	for _, args := range [][]string{nil, {"a.typ", "b.typ"}, {"-help"}, {"notes.md"}, {"-port", "x", "a.typ"}, {"-port", "70000", "a.typ"}, {"-bogus", "a.typ"}} {
 		err := run(args, nil)
 		if err == nil || !strings.Contains(err.Error(), "usage") {
 			t.Errorf("run(%q) = %v, want usage error", args, err)
@@ -355,7 +355,7 @@ func TestCaffeinateCommand(t *testing.T) {
 
 func TestParseArgsReadsFlags(t *testing.T) {
 	t.Setenv("LOCI_THEME", "")
-	opts, err := parseArgs([]string{"--no-open", "--port", "5123", "--theme", "gruvbox", "-caffeinate", "notes.typ"})
+	opts, err := parseArgs([]string{"-no-open", "-port", "5123", "-theme", "gruvbox", "-caffeinate", "notes.typ"})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -409,7 +409,7 @@ func TestParseArgsReadsThemeFromEnvironment(t *testing.T) {
 
 func TestParseArgsPrefersThemeFlagOverEnvironment(t *testing.T) {
 	t.Setenv("LOCI_THEME", "rose-pine")
-	opts, err := parseArgs([]string{"--theme", "tokyo-night", "notes.typ"})
+	opts, err := parseArgs([]string{"-theme", "tokyo-night", "notes.typ"})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -423,7 +423,7 @@ func TestParseArgsRejectsUnknownThemeAndListsValidOnes(t *testing.T) {
 		env  string
 		args []string
 	}{
-		"flag": {"", []string{"--theme", "sepia", "notes.typ"}},
+		"flag": {"", []string{"-theme", "sepia", "notes.typ"}},
 		"env":  {"sepia", []string{"notes.typ"}},
 	} {
 		t.Setenv("LOCI_THEME", tc.env)
@@ -442,13 +442,13 @@ func TestParseArgsRejectsUnknownThemeAndListsValidOnes(t *testing.T) {
 func TestRunDoesNotOpenBrowserWhenAskedNotTo(t *testing.T) {
 	usePackage(t)
 	opened := make(chan struct{}, 1)
-	go run([]string{"--no-open", "--port", "0", "testdata/study.typ"}, func(string) error {
+	go run([]string{"-no-open", "-port", "0", "testdata/study.typ"}, func(string) error {
 		opened <- struct{}{}
 		return nil
 	})
 	select {
 	case <-opened:
-		t.Fatal("browser opened despite --no-open")
+		t.Fatal("browser opened despite -no-open")
 	case <-time.After(1500 * time.Millisecond):
 	}
 }

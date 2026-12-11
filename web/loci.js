@@ -26,7 +26,7 @@ import {
 } from "/loci-core.js";
 
 const STORAGE_KEY = "loci";
-// The server's default (--theme or LOCI_THEME) only applies until the reader picks a theme.
+// The server's default (-theme or LOCI_THEME) only applies until the reader picks a theme.
 const DEFAULT_THEME = parseTheme(document.querySelector("script[data-default-theme]")?.dataset.defaultTheme);
 // How the page looks, apart from study state. web/loci-theme.js reads the same keys.
 const APPEARANCE = {

@@ -43,16 +43,24 @@ var reload string
 //go:embed docs/logo/loci.svg
 var favicon string
 
-const usage = `usage: loci [--no-open] [--port N] [--theme NAME] [-ext EXT]... [-caffeinate] <file.typ>
+const usage = `usage: loci [-no-open] [-port N] [-theme NAME] [-ext EXT]... [-caffeinate] <file.typ>
 
-  --no-open     do not open the browser
-  --port N      listen on port N instead of the port derived from the file path
-  --theme NAME  color theme until one is picked in the browser (default: $LOCI_THEME or loci)
+  -no-open      do not open the browser
+  -port N       listen on port N instead of the port derived from the file path
+  -theme NAME   color theme until one is picked in the browser (default: $LOCI_THEME or loci)
   -ext EXT      also reload on changes to files like images, e.g. png (repeatable)
   -caffeinate   keep the machine awake while serving (macOS only, lid open)`
 
 // themes are the color themes in web/loci.css. The first one is the default.
-var themes = []string{"loci", "catppuccin", "gruvbox", "rose-pine", "tokyo-night", "solarized", "everforest"}
+var themes = []string{
+	"loci",
+	"catppuccin",
+	"gruvbox",
+	"rose-pine",
+	"tokyo-night",
+	"solarized",
+	"everforest",
+}
 
 // options is what the command line asks for.
 type options struct {
@@ -80,14 +88,21 @@ func parseArgs(args []string) (options, error) {
 		opts.exts = append(opts.exts, "."+ext)
 		return nil
 	})
-	if err := flags.Parse(args); err != nil || flags.NArg() != 1 || filepath.Ext(flags.Arg(0)) != ".typ" {
+	if err := flags.Parse(
+		args,
+	); err != nil || flags.NArg() != 1 ||
+		filepath.Ext(flags.Arg(0)) != ".typ" {
 		return opts, errors.New(usage)
 	}
 	if opts.port < 0 || opts.port > 65535 {
 		return opts, errors.New(usage)
 	}
 	if !slices.Contains(themes, opts.theme) {
-		return opts, fmt.Errorf("unknown theme %q, choose one of: %s", opts.theme, strings.Join(themes, ", "))
+		return opts, fmt.Errorf(
+			"unknown theme %q, choose one of: %s",
+			opts.theme,
+			strings.Join(themes, ", "),
+		)
 	}
 	opts.path = flags.Arg(0)
 	return opts, nil
@@ -182,7 +197,11 @@ func listen(path string, port int) (net.Listener, error) {
 	}
 	listener, err := net.Listen("tcp", stableAddr(abs))
 	if err != nil {
-		fmt.Fprintln(os.Stderr, "loci: usual port is taken, progress from earlier runs is not available:", err)
+		fmt.Fprintln(
+			os.Stderr,
+			"loci: usual port is taken, progress from earlier runs is not available:",
+			err,
+		)
 		return net.Listen("tcp", "127.0.0.1:0")
 	}
 	return listener, nil
@@ -211,7 +230,12 @@ func handler(load func() ([]byte, error), stamp func() string) http.Handler {
 		page, err := load()
 		if err != nil {
 			w.WriteHeader(http.StatusInternalServerError)
-			fmt.Fprintf(w, "<!doctype html><title>loci: compile error</title><link rel=\"icon\" href=\"/favicon.svg\" type=\"image/svg+xml\"><script>%s</script><pre>%s</pre>", reload, html.EscapeString(err.Error()))
+			fmt.Fprintf(
+				w,
+				"<!doctype html><title>loci: compile error</title><link rel=\"icon\" href=\"/favicon.svg\" type=\"image/svg+xml\"><script>%s</script><pre>%s</pre>",
+				reload,
+				html.EscapeString(err.Error()),
+			)
 			return
 		}
 		w.Write(page)
