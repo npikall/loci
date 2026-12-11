@@ -90,7 +90,9 @@ For a tour of every feature have a look at
   **Flagged**.
 - Press `?` for the keyboard shortcuts. Everything can be undone with `U`.
 
-The page reloads itself when the file, or another file in its folder, changes.
+The page reloads itself when a `.typ` file in the document's folder changes.
+Subfolders are not watched. To reload on other files too, such as images, name
+their extensions: `loci -ext png -ext bib notes.typ`.
 Progress is stored in the browser, per file. **Menu › Export progress** writes
 it to a file that **Import progress** reads back, on this or another machine.
 

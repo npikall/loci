@@ -43,11 +43,12 @@ var reload string
 //go:embed docs/logo/loci.svg
 var favicon string
 
-const usage = `usage: loci [--no-open] [--port N] [--theme NAME] <file.typ>
+const usage = `usage: loci [--no-open] [--port N] [--theme NAME] [-ext EXT]... <file.typ>
 
   --no-open     do not open the browser
   --port N      listen on port N instead of the port derived from the file path
-  --theme NAME  color theme until one is picked in the browser (default: $LOCI_THEME or loci)`
+  --theme NAME  color theme until one is picked in the browser (default: $LOCI_THEME or loci)
+  -ext EXT      also reload on changes to files like images, e.g. png (repeatable)`
 
 // themes are the color themes in web/loci.css. The first one is the default.
 var themes = []string{"loci", "catppuccin", "gruvbox", "rose-pine", "tokyo-night", "solarized", "everforest"}
@@ -58,15 +59,24 @@ type options struct {
 	port   int
 	noOpen bool
 	theme  string
+	exts   []string
 }
 
 func parseArgs(args []string) (options, error) {
-	var opts options
+	opts := options{exts: []string{".typ"}}
 	flags := flag.NewFlagSet("loci", flag.ContinueOnError)
 	flags.SetOutput(io.Discard)
 	flags.BoolVar(&opts.noOpen, "no-open", false, "")
 	flags.IntVar(&opts.port, "port", 0, "")
 	flags.StringVar(&opts.theme, "theme", cmp.Or(os.Getenv("LOCI_THEME"), themes[0]), "")
+	flags.Func("ext", "", func(value string) error {
+		ext := strings.TrimPrefix(value, ".")
+		if ext == "" || strings.Contains(ext, "*") {
+			return errors.New("not an extension")
+		}
+		opts.exts = append(opts.exts, "."+ext)
+		return nil
+	})
 	if err := flags.Parse(args); err != nil || flags.NArg() != 1 || filepath.Ext(flags.Arg(0)) != ".typ" {
 		return opts, errors.New(usage)
 	}
@@ -118,25 +128,32 @@ func run(args []string, open func(string) error) error {
 		logger.Printf("rendered in %v", time.Since(start).Round(time.Millisecond))
 		return page, nil
 	}
-	return http.Serve(listener, handler(load, func() string { return stamp(path) }))
+	return http.Serve(listener, handler(load, func() string { return stamp(path, opts.exts) }))
 }
 
-// stamp changes whenever a file next to the document changes, so the page
-// can reload itself. Watching the folder also covers included files and images.
-func stamp(path string) string {
+func stamp(path string, exts []string) string {
 	entries, err := os.ReadDir(filepath.Dir(path))
 	if err != nil {
 		return ""
 	}
 	var latest int64
+	var watched int
 	for _, entry := range entries {
+		if entry.IsDir() || !isWatched(entry.Name(), exts) {
+			continue
+		}
 		info, err := entry.Info()
-		if err != nil || entry.IsDir() {
+		if err != nil {
 			continue
 		}
 		latest = max(latest, info.ModTime().UnixNano())
+		watched++
 	}
-	return strconv.FormatInt(latest, 36) + "-" + strconv.Itoa(len(entries))
+	return strconv.FormatInt(latest, 36) + "-" + strconv.Itoa(watched)
+}
+
+func isWatched(name string, exts []string) bool {
+	return slices.ContainsFunc(exts, func(ext string) bool { return strings.HasSuffix(name, ext) })
 }
 
 // stableAddr derives the port from the file path. Browsers scope saved

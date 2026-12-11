@@ -2,6 +2,7 @@ package main
 
 import (
 	"errors"
+	"fmt"
 	"io"
 	"net"
 	"net/http"
@@ -342,8 +343,29 @@ func TestParseArgsReadsFlags(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if want := (options{path: "notes.typ", port: 5123, noOpen: true, theme: "gruvbox"}); opts != want {
-		t.Errorf("got %+v, want %+v", opts, want)
+	want := options{path: "notes.typ", port: 5123, noOpen: true, theme: "gruvbox", exts: []string{".typ"}}
+	if got, want := fmt.Sprintf("%+v", opts), fmt.Sprintf("%+v", want); got != want {
+		t.Errorf("got %s, want %s", got, want)
+	}
+}
+
+func TestParseArgsAddsExtensionsToTyp(t *testing.T) {
+	args := []string{"-ext", "png", "-ext", ".bib", "notes.typ"}
+	opts, err := parseArgs(args)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := []string{".typ", ".png", ".bib"}; !slices.Equal(opts.exts, want) {
+		t.Errorf("parseArgs(%q).exts = %q, want %q", args, opts.exts, want)
+	}
+}
+
+func TestParseArgsRejectsPatternsAndEmptyExtensions(t *testing.T) {
+	for _, ext := range []string{"", ".", "*.png"} {
+		args := []string{"-ext", ext, "notes.typ"}
+		if _, err := parseArgs(args); err == nil || !strings.Contains(err.Error(), "usage") {
+			t.Errorf("parseArgs(%q) = %v, want usage error", args, err)
+		}
 	}
 }
 
@@ -448,22 +470,55 @@ func TestStampChangesWhenFolderChanges(t *testing.T) {
 	if err := os.WriteFile(doc, []byte("a"), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	before := stamp(doc)
-	if before != stamp(doc) {
+	before := stamp(doc, []string{".typ"})
+	if before != stamp(doc, []string{".typ"}) {
 		t.Fatal("stamp changed without an edit")
 	}
 	if err := os.WriteFile(filepath.Join(dir, "included.typ"), []byte("b"), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	if stamp(doc) == before {
+	if stamp(doc, []string{".typ"}) == before {
 		t.Error("stamp ignored a new file next to the document")
 	}
 	later := time.Now().Add(time.Hour)
 	if err := os.Chtimes(doc, later, later); err != nil {
 		t.Fatal(err)
 	}
-	if after := stamp(doc); after == before {
+	if after := stamp(doc, []string{".typ"}); after == before {
 		t.Error("stamp ignored an edit")
+	}
+}
+
+func TestStampIgnoresFilesWithOtherExtensions(t *testing.T) {
+	dir := t.TempDir()
+	doc := filepath.Join(dir, "notes.typ")
+	if err := os.WriteFile(doc, []byte("a"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	before := stamp(doc, []string{".typ"})
+	log := filepath.Join(dir, "loci.log")
+	if err := os.WriteFile(log, []byte("rendered"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	later := time.Now().Add(time.Hour)
+	if err := os.Chtimes(log, later, later); err != nil {
+		t.Fatal(err)
+	}
+	if after := stamp(doc, []string{".typ"}); after != before {
+		t.Errorf("stamp = %q after writing loci.log, want %q", after, before)
+	}
+}
+
+func TestStampReactsToAddedExtension(t *testing.T) {
+	dir := t.TempDir()
+	doc := filepath.Join(dir, "notes.typ")
+	exts := []string{".typ", ".png"}
+	before := stamp(doc, exts)
+	if err := os.WriteFile(filepath.Join(dir, "figure.png"), []byte("a"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if after := stamp(doc, exts); after == before {
+		t.Errorf("stamp(%q, %q) = %q after adding figure.png, want a change", doc, exts, after)
 	}
 }
 
