@@ -1,18 +1,18 @@
 # https://just.systems
-set default-list := true
+set default-list
 
 bin := "loci"
 ex := "examples/example.typ"
 
-#run the linter
+# run the linter
 lint:
     go vet ./...
 
-#run the formatter
+# run the formatter
 fmt:
     go fmt ./...
 
-#run the tests
+# run the tests
 test:
     go test ./...
     bun test web/
@@ -21,10 +21,10 @@ test:
 run *args=ex:
     go run . {{ args }}
 
-#build the binary
+# build the binary
 build:
     go build -o {{ bin }} .
 
-#install the binary on the system
+# install the binary on the system
 install:
     go install -ldflags="-s -w" .
